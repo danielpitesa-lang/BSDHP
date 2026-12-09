@@ -5,6 +5,16 @@ RewriteEngine On
 RewriteCond %{HTTP_HOST} ^(www\.)?die-bsd\.de$ [NC]
 RewriteRule ^(.*)$ https://die-bsd.com/$1 [R=301,L]
 
+# Eine einzige Adresse fuer Google: www.die-bsd.com und http:// dauerhaft (301)
+# auf https://die-bsd.com weiterleiten (passt zu den canonical-Tags und der Sitemap).
+RewriteCond %{HTTP_HOST} ^www\.die-bsd\.com$ [NC,OR]
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://die-bsd.com/$1 [R=301,L]
+
+# /index.html ist dieselbe Seite wie / - dauerhaft auf / weiterleiten.
+RewriteCond %{THE_REQUEST} \s/index\.html[\s?] [NC]
+RewriteRule ^index\.html$ https://die-bsd.com/ [R=301,L]
+
 # Interne Dateien (Doku, Beispiel-Konfiguration, Git) nicht an Besucher ausliefern.
 <FilesMatch "^(README\.md|smtp-config\.example\.php|\.gitignore)$">
   Require all denied
