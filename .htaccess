@@ -20,3 +20,33 @@ RewriteRule ^index\.html$ https://die-bsd.com/ [R=301,L]
   Require all denied
 </FilesMatch>
 RedirectMatch 404 /\.git
+
+# --- Ladegeschwindigkeit: Browser-Cache ---
+# CSS/JS haben eine Versionsnummer (?v=3) im Link: nach jeder Aenderung die Nummer
+# in allen HTML-Dateien erhoehen, dann laden Besucher sofort die neue Datei.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 0 seconds"
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/javascript "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/webp "access plus 1 month"
+  ExpiresByType image/svg+xml "access plus 1 month"
+  ExpiresByType image/x-icon "access plus 1 month"
+</IfModule>
+
+# --- Ladegeschwindigkeit: Komprimierung (falls der Server es nicht schon tut) ---
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript text/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# --- Sicherheits-Header (Google "Best Practices") ---
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
